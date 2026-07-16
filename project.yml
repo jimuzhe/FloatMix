@@ -1,0 +1,84 @@
+name: FloatMix
+options:
+  bundleIdPrefix: com.floatmix
+  deploymentTarget:
+    macOS: "14.2"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.2"
+    CLANG_ENABLE_MODULES: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    SWIFT_STRICT_CONCURRENCY: complete
+targets:
+  FloatMix:
+    type: application
+    platform: macOS
+    sources:
+      - path: FloatMix
+        excludes:
+          - Resources/**
+      - path: FloatMix/Assets.xcassets
+        buildPhase: resources
+      - path: FloatMix/AppIcon.icns
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.floatmix.app
+        PRODUCT_NAME: FloatMix
+        INFOPLIST_FILE: FloatMix/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FloatMix/Resources/FloatMix.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks"]
+        COMBINE_HIDPI_IMAGES: YES
+        CURRENT_PROJECT_VERSION: 6
+        MARKETING_VERSION: "0.3.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: FloatMix/Resources/Info.plist
+      properties:
+        CFBundleName: FloatMix
+        CFBundleDisplayName: FloatMix
+        CFBundleIdentifier: com.floatmix.app
+        CFBundleVersion: "6"
+        CFBundleShortVersionString: "0.3.0"
+        CFBundlePackageType: APPL
+        CFBundleExecutable: FloatMix
+        CFBundleIconFile: AppIcon
+        CFBundleIconName: AppIcon
+        LSMinimumSystemVersion: "14.2"
+        LSUIElement: false
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        NSAudioCaptureUsageDescription: FloatMix captures per-app system audio only on this Mac to adjust volume in real time. Audio is not recorded, saved, or uploaded.
+    entitlements:
+      path: FloatMix/Resources/FloatMix.entitlements
+    scheme:
+      testTargets:
+        - FloatMixTests
+  FloatMixTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - FloatMixTests
+    dependencies:
+      - target: FloatMix
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.floatmix.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FloatMix.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FloatMix"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  FloatMix:
+    build:
+      targets:
+        FloatMix: all
+        FloatMixTests: [test]
+    test:
+      targets:
+        - FloatMixTests

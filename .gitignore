@@ -1,0 +1,33 @@
+# Xcode / build
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Release artifacts (generated locally)
+dist/
+*.app
+*.zip
+
+# SwiftPM / tooling
+.swiftpm/
+.vscode/
+.idea/
+
+# Secrets / local signing
+*.mobileprovision
+*.p12
+*.cer
