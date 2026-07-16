@@ -7,6 +7,7 @@ final class VolumePreferencesStore: @unchecked Sendable {
     private let onboardingKey = "floatmix.hasCompletedOnboarding"
     private let showInactiveKey = "floatmix.showInactiveApps"
     private let masterVolumeKey = "floatmix.masterVolume"
+    private let hideDockIconKey = "floatmix.hideDockIcon"
     private let lock = NSLock()
 
     init(defaults: UserDefaults = .standard) {
@@ -86,6 +87,18 @@ final class VolumePreferencesStore: @unchecked Sendable {
         set {
             lock.lock(); defer { lock.unlock() }
             defaults.set(GainMath.clamp01(newValue), forKey: masterVolumeKey)
+        }
+    }
+
+    /// When true, app runs as menu-bar accessory (no Dock icon).
+    var hideDockIcon: Bool {
+        get {
+            lock.lock(); defer { lock.unlock() }
+            return defaults.bool(forKey: hideDockIconKey)
+        }
+        set {
+            lock.lock(); defer { lock.unlock() }
+            defaults.set(newValue, forKey: hideDockIconKey)
         }
     }
 }

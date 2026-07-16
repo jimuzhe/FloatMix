@@ -74,5 +74,9 @@ final class VolumePreferencesStoreTests: XCTestCase {
 
         store.showInactiveApps = true
         XCTAssertTrue(store.showInactiveApps)
+
+        XCTAssertFalse(store.hideDockIcon)
+        store.hideDockIcon = true
+        XCTAssertTrue(store.hideDockIcon)
     }
 }

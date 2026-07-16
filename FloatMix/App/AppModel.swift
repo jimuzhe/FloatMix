@@ -20,6 +20,8 @@ final class AppModel {
     var outputDeviceName: String = "—"
     var permissionHint: String?
     var showInactiveApps: Bool = false
+    /// Hide Dock icon and run as a menu-bar accessory app.
+    var hideDockIcon: Bool = false
     var showOnboarding: Bool = false
     var isRebuilding: Bool = false
     var activeSessionCount: Int = 0
@@ -46,6 +48,7 @@ final class AppModel {
 
     init() {
         showInactiveApps = preferences.showInactiveApps
+        hideDockIcon = preferences.hideDockIcon
         showOnboarding = !preferences.hasCompletedOnboarding
         // Per-app Process Tap gain is independent of system volume.
         audioEngine.setMasterGain(1)
@@ -328,6 +331,33 @@ final class AppModel {
         showInactiveApps = value
         preferences.showInactiveApps = value
         refreshApps()
+    }
+
+    func setHideDockIcon(_ value: Bool) {
+        hideDockIcon = value
+        preferences.hideDockIcon = value
+        Self.applyDockVisibility(hideDockIcon: value)
+        statusMessage = value ? "已隐藏 Dock 图标 · 请从菜单栏使用" : "已显示 Dock 图标"
+    }
+
+    /// Apply Dock / activation policy. Safe to call from any isolation domain hop to main.
+    static func applyDockVisibility(hideDockIcon: Bool) {
+        let apply = {
+            let policy: NSApplication.ActivationPolicy = hideDockIcon ? .accessory : .regular
+            let ok = NSApp.setActivationPolicy(policy)
+            if !ok {
+                NSLog("[FloatMix] setActivationPolicy(%@) failed", hideDockIcon ? "accessory" : "regular")
+            }
+            // Returning to regular often needs a nudge so the Dock icon reappears promptly.
+            if !hideDockIcon {
+                NSApp.activate(ignoringOtherApps: false)
+            }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
     }
 
     func setMasterVolume(_ value: Float) {

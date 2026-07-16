@@ -8,7 +8,7 @@ FloatMix is a real process-tap based controller — it does **not** fake per-app
 ![Swift](https://img.shields.io/badge/Swift-6-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-## Features (v0.3.0)
+## Features (v0.3.1)
 
 - **System volume** = real macOS hardware/system volume
 - **Per-app volume** via Core Audio Process Tap (mute / gain / peak meter)
@@ -19,6 +19,7 @@ FloatMix is a real process-tap based controller — it does **not** fake per-app
 - Independent main mixer window (traffic lights + frosted glass)
 - Output-device change & sleep/wake session rebuild
 - Chinese UI + first-run privacy guidance
+- Optional **hide Dock icon** (menu-bar accessory mode)
 
 ## Requirements
 

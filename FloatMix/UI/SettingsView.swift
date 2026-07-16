@@ -12,6 +12,13 @@ struct SettingsView: View {
                     get: { model.showInactiveApps },
                     set: { model.setShowInactiveApps($0) }
                 ))
+                Toggle("隐藏 Dock 图标", isOn: Binding(
+                    get: { model.hideDockIcon },
+                    set: { model.setHideDockIcon($0) }
+                ))
+                Text("隐藏后仅保留菜单栏图标；主窗口可从菜单栏打开。关闭后 Dock 图标会重新出现。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 HStack {
                     Text("主音量")
                     Slider(
@@ -65,7 +72,7 @@ struct SettingsView: View {
             }
 
             Section {
-                LabeledContent("版本", value: "0.2.0 (3)")
+                LabeledContent("版本", value: Self.appVersionLabel)
                 LabeledContent("最低系统", value: "macOS 14.2")
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "—")
                 Text("FloatMix 使用公开 Core Audio Process Tap API，不安装虚拟声卡，也不把系统主音量伪装成按应用控制。")
@@ -77,5 +84,12 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
+    }
+
+    private static var appVersionLabel: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        return "\(short) (\(build))"
     }
 }

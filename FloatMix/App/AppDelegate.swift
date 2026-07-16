@@ -14,20 +14,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminationObserver: AppTerminationObserver?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Default visible Dock; preference may switch to accessory after model loads.
         NSApp.setActivationPolicy(.regular)
 
         DispatchQueue.main.async {
             if let model = AppRuntime.model {
                 self.terminationObserver = AppTerminationObserver(model: model)
                 MenuBarPanelController.shared.install(model: model)
+                AppModel.applyDockVisibility(hideDockIcon: model.hideDockIcon)
+                // Menu-bar-first: skip forcing main window when Dock is hidden,
+                // unless first-run onboarding still needs to appear.
+                if model.hideDockIcon && !model.showOnboarding {
+                    NSApp.activate(ignoringOtherApps: true)
+                } else {
+                    NSApp.activate(ignoringOtherApps: true)
+                    MainWindowController.shared.show()
+                }
+            } else {
+                NSApp.activate(ignoringOtherApps: true)
+                MainWindowController.shared.show()
             }
-            NSApp.activate(ignoringOtherApps: true)
-            MainWindowController.shared.show()
         }
         // Retry once in case model registration races first paint.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
             if let model = AppRuntime.model {
                 MenuBarPanelController.shared.install(model: model)
+                AppModel.applyDockVisibility(hideDockIcon: model.hideDockIcon)
+                if model.hideDockIcon && !model.showOnboarding {
+                    return
+                }
             }
             MainWindowController.shared.show()
         }
@@ -53,6 +68,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Don't steal focus from the menu-bar panel.
             if MenuBarPanelController.shared.isVisible { return }
             if MainWindowController.shared.isVisible { return }
+            // Accessory / menu-bar-only mode: never auto-pop main window on activate.
+            if NSApp.activationPolicy() == .accessory { return }
+            if AppRuntime.model?.hideDockIcon == true { return }
             let hasTitledKey = NSApp.windows.contains { window in
                 window.isVisible
                     && window.styleMask.contains(.titled)
